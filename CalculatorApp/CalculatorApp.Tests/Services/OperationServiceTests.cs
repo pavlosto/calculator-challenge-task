@@ -53,16 +53,6 @@ namespace CalculatorApp.Tests.Services
         }
 
         [Test]
-        public void Calculate_WithMoreThanTwoNumbers_ThrowsArgumentException()
-        {
-            // Arrange
-            int[] numbers = new int[] { 1, 2, 3 };
-
-            // Act & Assert
-            Assert.Throws<ArgumentException>(() => _operationService.Calculate(numbers, Operation.Add));
-        }
-
-        [Test]
         public void Calculate_WithOneNumber_ReturnsTheNumberItself()
         {
             // Arrange
@@ -86,6 +76,29 @@ namespace CalculatorApp.Tests.Services
 
             // Assert
             Assert.That(result, Is.EqualTo(-5));
+        }
+
+        [Test]
+        public void Calculate_WithMoreThanTwoNumbers_DoesNotThrowException()
+        {
+            // Arrange
+            int[] numbers = new int[] { 1, 2, 3 };
+
+            // Act & Assert
+            Assert.DoesNotThrow(() => _operationService.Calculate(numbers, Operation.Add));
+        }
+
+        [Test]
+        public void Calculate_WithFiveValidNumbers_ReturnsSum()
+        {
+            // Arrange
+            int[] numbers = new int[] { 1, 2, 3, 4, 5 };
+
+            // Act
+            int result = _operationService.Calculate(numbers, Operation.Add);
+
+            // Assert
+            Assert.That(result, Is.EqualTo(15));
         }
     }
 }

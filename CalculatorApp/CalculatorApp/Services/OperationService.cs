@@ -16,11 +16,6 @@ namespace CalculatorApp.Services
                 throw new ArgumentException("Only the Add operation is supported.");
             }
 
-            if (numbers.Length > 2)
-            {
-                throw new ArgumentException("This method only supports adding up to two numbers.");
-            }
-
             int result = 0;
 
             foreach (var number in numbers)
