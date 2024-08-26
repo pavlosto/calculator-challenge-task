@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using Spectre.Console;
+using CalculatorApp.Services;
 
 namespace CalculatorApp
 {
@@ -27,7 +28,9 @@ namespace CalculatorApp
             configuration.GetSection("CalculationSettings").Bind(calculationSettings);
 
             // Setup Dependency Injection
-            var serviceProvider = new ServiceCollection() 
+            var serviceProvider = new ServiceCollection()
+                .AddSingleton<IInputParser, InputParser>()
+                .AddSingleton<IOperationService, OperationService>()
                 .AddSingleton<ICalculationProcessor, CalculationProcessor>()
                 .BuildServiceProvider();
 
