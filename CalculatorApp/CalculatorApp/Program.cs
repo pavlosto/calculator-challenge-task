@@ -1,0 +1,67 @@
+﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Configuration;
+using Spectre.Console;
+
+namespace CalculatorApp
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            // Display introduction text
+            AnsiConsole.Write(new Markup("[bold green]Welcome to the Calculator Application![/]"));
+            AnsiConsole.WriteLine();
+            AnsiConsole.Write(new Markup("[bold green]This is a challenge task for All Systems Go (https://allsystemsgo.net/), developed by Pavlo Stoyanovskyy for the .NET Software Developer position.[/]"));
+            AnsiConsole.WriteLine();
+            AnsiConsole.Write(new Rule().RuleStyle("green"));
+            AnsiConsole.WriteLine();
+
+            // Setup Configuration
+            var configuration = new ConfigurationBuilder()
+                .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+                .AddCommandLine(args) // Support command-line arguments
+                .Build();
+
+            // Bind settings to the CalculationSettings class
+            var calculationSettings = new CalculationSettings();
+            configuration.GetSection("CalculationSettings").Bind(calculationSettings);
+
+            // Setup Dependency Injection
+            var serviceProvider = new ServiceCollection() 
+                .AddSingleton<ICalculationProcessor, CalculationProcessor>()
+                .BuildServiceProvider();
+
+            var calculationProcessor = serviceProvider.GetService<ICalculationProcessor>();
+
+            if (calculationProcessor == null)
+            {
+                throw new ArgumentNullException(nameof(calculationProcessor), "Calculation Processor cannot be null.");
+            }
+
+            // Loop until Ctrl+C is used
+            int calculationNumber = 0;
+            while (true)
+            {
+                calculationNumber++;
+
+                AnsiConsole.Write(new Rule($"Calculation #{calculationNumber}") { Justification = Justify.Center });
+                AnsiConsole.WriteLine();
+
+                try
+                {
+                    // Input a single formatted string
+                    var inputString =
+                        AnsiConsole.Ask<string>("Enter a formatted string (or press Ctrl+C to exit):").Trim();
+
+                    var result = calculationProcessor.Calculate(inputString);
+
+                    AnsiConsole.WriteLine($"The result is: {result}");
+                }
+                catch (Exception ex)
+                {
+                    AnsiConsole.WriteException(ex);
+                }
+            }
+        }
+    }
+}
