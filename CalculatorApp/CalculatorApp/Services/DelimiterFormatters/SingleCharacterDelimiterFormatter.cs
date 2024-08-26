@@ -2,26 +2,15 @@
 
 namespace CalculatorApp.Services.DelimiterFormatters
 {
-    public class SingleCharacterDelimiterFormatter : IDelimiterFormatter
+    public class SingleCharacterDelimiterFormatter : BaseDelimiterFormatter, IDelimiterFormatter
     {
-        private static readonly Regex SingleDelimiterPattern = new Regex(@"^//(.)\\n");
-
-        public bool CanFormat(string inputString)
+        public SingleCharacterDelimiterFormatter() : base(@"^//(.)\\n") // Pass the specific regex pattern to the base class
         {
-            return SingleDelimiterPattern.IsMatch(inputString);
         }
 
-        public (string formattedString, string[]? delimeters) Format(string inputString)
+        protected override string[] ExtractDelimiters(Match match)
         {
-            var match = SingleDelimiterPattern.Match(inputString);
-            if (match.Success)
-            {
-                var delimiter = match.Groups[1].Value;
-                var formattedString = inputString.Substring(match.Length);
-                return (formattedString, new[] { delimiter });
-            }
-
-            return (inputString, delimeters: null);
+            return [match.Groups[1].Value]; // Extract the single character delimiter
         }
     }
 }
