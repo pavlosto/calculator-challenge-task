@@ -30,6 +30,7 @@ namespace CalculatorApp
 
             // Setup Dependency Injection
             var serviceProvider = new ServiceCollection()
+                .AddSingleton<IDelimiterFormatter, MultipleDelimitersFormatter>()
                 .AddSingleton<IDelimiterFormatter, AnyLengthDelimiterFormatter>()
                 .AddSingleton<IDelimiterFormatter, SingleCharacterDelimiterFormatter>()
                 .AddSingleton<IInputParser, InputParser>(provider => {
