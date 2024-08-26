@@ -33,6 +33,9 @@ namespace CalculatorApp
                 .AddSingleton<IInputValidator, InputValidator>(provider => {
                     return new InputValidator(calculationSettings.NegativeNumbersNotAllowed);
                 })
+                .AddSingleton<IInputSelector, InputSelector>(privider => {
+                    return new InputSelector(calculationSettings.ApplyMaxValueFilter);
+                })
                 .AddSingleton<IOperationService, OperationService>()
                 .AddSingleton<ICalculationProcessor, CalculationProcessor>()
                 .BuildServiceProvider();

@@ -9,6 +9,7 @@ namespace CalculatorApp.Tests
     {
         private Mock<IInputParser> _mockParser;
         private Mock<IInputValidator> _mockValidator;
+        private Mock<IInputSelector> _mockSelector;
         private Mock<IOperationService> _mockOperationService;
         private ICalculationProcessor _calculationProcessor;
 
@@ -17,29 +18,37 @@ namespace CalculatorApp.Tests
         {
             _mockParser = new Mock<IInputParser>();
             _mockValidator = new Mock<IInputValidator>();
+            _mockSelector = new Mock<IInputSelector>();
             _mockOperationService = new Mock<IOperationService>();
-            _calculationProcessor = new CalculationProcessor(_mockParser.Object, _mockValidator.Object, _mockOperationService.Object);
+            _calculationProcessor = new CalculationProcessor(_mockParser.Object, _mockValidator.Object, _mockSelector.Object, _mockOperationService.Object);
         }
 
         [Test]
         public void Constructor_WithNullParser_ThrowsArgumentNullException()
         {
             // Arrange & Act & Assert
-            Assert.Throws<ArgumentNullException>(() => new CalculationProcessor(null, _mockValidator.Object,  _mockOperationService.Object));
+            Assert.Throws<ArgumentNullException>(() => new CalculationProcessor(null, _mockValidator.Object, _mockSelector.Object, _mockOperationService.Object));
         }
 
         [Test]
         public void Constructor_WithNullValidator_ThrowsArgumentNullException()
         {
             // Arrange & Act & Assert
-            Assert.Throws<ArgumentNullException>(() => new CalculationProcessor(_mockParser.Object, null, _mockOperationService.Object));
+            Assert.Throws<ArgumentNullException>(() => new CalculationProcessor(_mockParser.Object, null, _mockSelector.Object, _mockOperationService.Object));
+        }
+
+        [Test]
+        public void Constructor_WithNullSelector_ThrowsArgumentNullException()
+        {
+            // Arrange & Act & Assert
+            Assert.Throws<ArgumentNullException>(() => new CalculationProcessor(_mockParser.Object, _mockValidator.Object, null, _mockOperationService.Object));
         }
 
         [Test]
         public void Constructor_WithNullOperationService_ThrowsArgumentNullException()
         {
             // Arrange & Act & Assert
-            Assert.Throws<ArgumentNullException>(() => new CalculationProcessor(_mockParser.Object, _mockValidator.Object, null));
+            Assert.Throws<ArgumentNullException>(() => new CalculationProcessor(_mockParser.Object, _mockValidator.Object, _mockSelector.Object, null));
         }
 
         [Test]
@@ -51,6 +60,7 @@ namespace CalculatorApp.Tests
             var expectedResult = 3;
 
             _mockParser.Setup(p => p.Parse(inputString)).Returns(parsedNumbers);
+            _mockSelector.Setup(p => p.SelectNumbers(parsedNumbers)).Returns(parsedNumbers);
             _mockOperationService.Setup(o => o.Calculate(parsedNumbers, Operation.Add)).Returns(expectedResult);
 
             // Act
@@ -79,6 +89,7 @@ namespace CalculatorApp.Tests
             var parsedNumbers = new[] { 1, 2 };
 
             _mockParser.Setup(p => p.Parse(inputString)).Returns(parsedNumbers);
+            _mockSelector.Setup(p => p.SelectNumbers(parsedNumbers)).Returns(parsedNumbers);
             _mockOperationService.Setup(o => o.Calculate(parsedNumbers, Operation.Add)).Throws<ArgumentException>();
 
             // Act & Assert
@@ -94,6 +105,7 @@ namespace CalculatorApp.Tests
             var expectedResult = 0;
 
             _mockParser.Setup(p => p.Parse(inputString)).Returns(parsedNumbers);
+            _mockSelector.Setup(p => p.SelectNumbers(parsedNumbers)).Returns(parsedNumbers);
             _mockOperationService.Setup(o => o.Calculate(parsedNumbers, Operation.Add)).Returns(expectedResult);
 
             // Act
