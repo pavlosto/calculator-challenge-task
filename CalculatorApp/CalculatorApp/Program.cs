@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Configuration;
 using Spectre.Console;
 using CalculatorApp.Services;
+using CalculatorApp.Services.DelimiterFormatters;
 
 namespace CalculatorApp
 {
@@ -29,7 +30,16 @@ namespace CalculatorApp
 
             // Setup Dependency Injection
             var serviceProvider = new ServiceCollection()
-                .AddSingleton<IInputParser, InputParser>()
+                .AddSingleton<IDelimiterFormatter, SingleCharacterDelimiterFormatter>()
+                .AddSingleton<IInputParser, InputParser>(provider => {
+                    var alternativeDelimiter = 
+                        string.IsNullOrWhiteSpace(calculationSettings.AlternativeDelimiter) 
+                        ? calculationSettings.AlternativeDelimiter 
+                        : null;
+                    var formatters =
+                        provider.GetServices<IDelimiterFormatter>();
+                    return new InputParser(alternativeDelimiter, formatters);
+                })
                 .AddSingleton<IInputValidator, InputValidator>(provider => {
                     return new InputValidator(calculationSettings.NegativeNumbersNotAllowed);
                 })

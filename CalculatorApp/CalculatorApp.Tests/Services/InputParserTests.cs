@@ -1,4 +1,6 @@
 ﻿using CalculatorApp.Services;
+using CalculatorApp.Services.DelimiterFormatters;
+using Moq;
 
 namespace CalculatorApp.Tests.Services
 {
@@ -6,11 +8,13 @@ namespace CalculatorApp.Tests.Services
     public class InputParserTests
     {
         private IInputParser _inputParser;
+        private IInputParser _inputParserWithPipeDelimiter;
 
         [SetUp]
         public void SetUp()
         {
             _inputParser = new InputParser();
+            _inputParserWithPipeDelimiter = new InputParser("|");
         }
 
         [Test]
@@ -167,6 +171,112 @@ namespace CalculatorApp.Tests.Services
 
             // Assert
             Assert.That(result, Is.EqualTo(new[] { 1, 2, 3 }));
+        }
+
+        [Test]
+        public void Parse_InputWithPipeDelimiter_ReturnsParsedNumbers()
+        {
+            // Arrange
+            string input = "1|2|3";
+
+            // Act
+            var result = _inputParserWithPipeDelimiter.Parse(input);
+
+            // Assert
+            Assert.That(result, Is.EqualTo(new[] { 1, 2, 3 }));
+        }
+
+        [Test]
+        public void Parse_InputWithPipeAndCommaDelimiters_ReturnsParsedNumbers()
+        {
+            // Arrange
+            string input = "1,2|3";
+
+            // Act
+            var result = _inputParserWithPipeDelimiter.Parse(input);
+
+            // Assert
+            Assert.That(result, Is.EqualTo(new[] { 1, 2, 3 }));
+        }
+
+        [Test]
+        public void Parse_InputWithInvalidNumber_ReturnsZeroForInvalidNumber()
+        {
+            // Arrange
+            string input = "1|abc|3";
+
+            // Act
+            var result = _inputParserWithPipeDelimiter.Parse(input);
+
+            // Assert
+            Assert.That(result, Is.EqualTo(new[] { 1, 0, 3 }));
+        }
+
+        [Test]
+        public void Parse_InputWithOnlyPipeDelimiter_ReturnsParsedNumbers()
+        {
+            // Arrange
+            string input = "1|2|3|4";
+
+            // Act
+            var result = _inputParserWithPipeDelimiter.Parse(input);
+
+            // Assert
+            Assert.That(result, Is.EqualTo(new[] { 1, 2, 3, 4 }));
+        }
+
+        [Test]
+        public void Parse_InputWithEmptyEntries_ReturnsNonEmptyNumbers()
+        {
+            // Arrange
+            string input = "1||3";
+
+            // Act
+            var result = _inputParserWithPipeDelimiter.Parse(input);
+
+            // Assert
+            Assert.That(result, Is.EqualTo(new[] { 1, 3 }));
+        }
+
+        [Test]
+        public void Parse_InputWithFormatterApplied_ReturnsFormattedAndParsedNumbers()
+        {
+            // Arrange
+            var mockFormatter = new Mock<IDelimiterFormatter>();
+            mockFormatter.Setup(f => f.CanFormat(It.IsAny<string>())).Returns(true);
+            mockFormatter.Setup(f => f.Format(It.IsAny<string>()))
+                         .Returns((string input) => (input.Replace("|", ","), new[] { "," }));
+
+            var parserWithFormatter = new InputParser("|", new[] { mockFormatter.Object });
+            string input = "1|2|3";
+
+            // Act
+            var result = parserWithFormatter.Parse(input);
+
+            // Assert
+            Assert.That(result, Is.EqualTo(new[] { 1, 2, 3 }));
+
+            mockFormatter.Verify(f => f.CanFormat(input), Times.Once);
+            mockFormatter.Verify(f => f.Format(input), Times.Once);
+        }
+
+        [Test]
+        public void Parse_InputWithFormatterNotApplied_ReturnsUnformattedParsedNumbers()
+        {
+            // Arrange
+            var mockFormatter = new Mock<IDelimiterFormatter>();
+            mockFormatter.Setup(f => f.CanFormat(It.IsAny<string>())).Returns(false);
+
+            var parserWithFormatter = new InputParser("|", new[] { mockFormatter.Object });
+            string input = "1|2|3";
+
+            // Act
+            var result = parserWithFormatter.Parse(input);
+
+            // Assert
+            Assert.That(result, Is.EqualTo(new[] { 1, 2, 3 }));
+            mockFormatter.Verify(f => f.CanFormat(input), Times.Once);
+            mockFormatter.Verify(f => f.Format(It.IsAny<string>()), Times.Never);
         }
     }
 }
