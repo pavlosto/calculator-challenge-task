@@ -30,6 +30,9 @@ namespace CalculatorApp
             // Setup Dependency Injection
             var serviceProvider = new ServiceCollection()
                 .AddSingleton<IInputParser, InputParser>()
+                .AddSingleton<IInputValidator, InputValidator>(provider => {
+                    return new InputValidator(calculationSettings.NegativeNumbersNotAllowed);
+                })
                 .AddSingleton<IOperationService, OperationService>()
                 .AddSingleton<ICalculationProcessor, CalculationProcessor>()
                 .BuildServiceProvider();

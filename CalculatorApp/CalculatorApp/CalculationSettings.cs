@@ -2,6 +2,6 @@
 {
     public class CalculationSettings
     {
-        //TODO: Add calculation settings
+        public bool NegativeNumbersNotAllowed { get; set; } = true;
     }
 }
