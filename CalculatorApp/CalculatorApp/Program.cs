@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Spectre.Console;
 using CalculatorApp.Services;
 using CalculatorApp.Services.DelimiterFormatters;
+using CalculatorApp.Services.Enums;
 
 namespace CalculatorApp
 {
@@ -28,8 +29,19 @@ namespace CalculatorApp
             var calculationSettings = new CalculationSettings();
             configuration.GetSection("CalculationSettings").Bind(calculationSettings);
 
+            // Manually parse the Operation enum
+            if (Enum.TryParse(configuration["CalculationSettings:Operation"], out Operation operation))
+            {
+                calculationSettings.Operation = operation;
+            }
+            else
+            {
+                throw new InvalidOperationException($"Invalid operation value: {configuration["CalculationSettings:Operation"]}");
+            }
+
             // Setup Dependency Injection
             var serviceProvider = new ServiceCollection()
+                .AddSingleton(calculationSettings)
                 .AddSingleton<IDelimiterFormatter, MultipleDelimitersFormatter>()
                 .AddSingleton<IDelimiterFormatter, AnyLengthDelimiterFormatter>()
                 .AddSingleton<IDelimiterFormatter, SingleCharacterDelimiterFormatter>()
@@ -50,7 +62,23 @@ namespace CalculatorApp
                 })
                 .AddSingleton<IOperationService, OperationService>()
                 .AddSingleton<IFormulaBuilder, FormulaBuilder>()
-                .AddSingleton<ICalculationProcessor, CalculationProcessor>()
+                .AddSingleton<ICalculationProcessor, CalculationProcessor>(provider => {
+                    var parser = provider.GetRequiredService<IInputParser>();
+                    var validator = provider.GetRequiredService<IInputValidator>();
+                    var selector = provider.GetRequiredService<IInputSelector>();
+                    var operationService = provider.GetRequiredService<IOperationService>();
+                    var formulaBuilder = provider.GetRequiredService<IFormulaBuilder>();
+                    var calculationSettings = provider.GetRequiredService<CalculationSettings>();
+
+                    return new CalculationProcessor(
+                        parser,
+                        validator,
+                        selector,
+                        operationService,
+                        formulaBuilder,
+                        calculationSettings.Operation
+                    );
+                })
                 .BuildServiceProvider();
 
             var calculationProcessor = serviceProvider.GetService<ICalculationProcessor>();

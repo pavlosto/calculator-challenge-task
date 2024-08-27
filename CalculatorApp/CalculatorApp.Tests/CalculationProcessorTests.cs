@@ -22,42 +22,42 @@ namespace CalculatorApp.Tests
             _mockSelector = new Mock<IInputSelector>();
             _mockOperationService = new Mock<IOperationService>();
             _mockFormulaBuilder = new Mock<IFormulaBuilder>();
-            _calculationProcessor = new CalculationProcessor(_mockParser.Object, _mockValidator.Object, _mockSelector.Object, _mockOperationService.Object, _mockFormulaBuilder.Object);
+            _calculationProcessor = new CalculationProcessor(_mockParser.Object, _mockValidator.Object, _mockSelector.Object, _mockOperationService.Object, _mockFormulaBuilder.Object, Operation.Add);
         }
 
         [Test]
         public void Constructor_WithNullParser_ThrowsArgumentNullException()
         {
             // Arrange & Act & Assert
-            Assert.Throws<ArgumentNullException>(() => new CalculationProcessor(null, _mockValidator.Object, _mockSelector.Object, _mockOperationService.Object, _mockFormulaBuilder.Object));
+            Assert.Throws<ArgumentNullException>(() => new CalculationProcessor(null, _mockValidator.Object, _mockSelector.Object, _mockOperationService.Object, _mockFormulaBuilder.Object, Operation.Add));
         }
 
         [Test]
         public void Constructor_WithNullValidator_ThrowsArgumentNullException()
         {
             // Arrange & Act & Assert
-            Assert.Throws<ArgumentNullException>(() => new CalculationProcessor(_mockParser.Object, null, _mockSelector.Object, _mockOperationService.Object, _mockFormulaBuilder.Object));
+            Assert.Throws<ArgumentNullException>(() => new CalculationProcessor(_mockParser.Object, null, _mockSelector.Object, _mockOperationService.Object, _mockFormulaBuilder.Object, Operation.Add));
         }
 
         [Test]
         public void Constructor_WithNullSelector_ThrowsArgumentNullException()
         {
             // Arrange & Act & Assert
-            Assert.Throws<ArgumentNullException>(() => new CalculationProcessor(_mockParser.Object, _mockValidator.Object, null, _mockOperationService.Object, _mockFormulaBuilder.Object));
+            Assert.Throws<ArgumentNullException>(() => new CalculationProcessor(_mockParser.Object, _mockValidator.Object, null, _mockOperationService.Object, _mockFormulaBuilder.Object, Operation.Add));
         }
 
         [Test]
         public void Constructor_WithNullOperationService_ThrowsArgumentNullException()
         {
             // Arrange & Act & Assert
-            Assert.Throws<ArgumentNullException>(() => new CalculationProcessor(_mockParser.Object, _mockValidator.Object, _mockSelector.Object, null, _mockFormulaBuilder.Object));
+            Assert.Throws<ArgumentNullException>(() => new CalculationProcessor(_mockParser.Object, _mockValidator.Object, _mockSelector.Object, null, _mockFormulaBuilder.Object, Operation.Add));
         }
 
         [Test]
         public void Constructor_WithNullFormulaBuilder_ThrowsArgumentNullException()
         {
             // Arrange & Act & Assert
-            Assert.Throws<ArgumentNullException>(() => new CalculationProcessor(_mockParser.Object, _mockValidator.Object, _mockSelector.Object, _mockOperationService.Object, null));
+            Assert.Throws<ArgumentNullException>(() => new CalculationProcessor(_mockParser.Object, _mockValidator.Object, _mockSelector.Object, _mockOperationService.Object, null, Operation.Add));
         }
 
         [Test]

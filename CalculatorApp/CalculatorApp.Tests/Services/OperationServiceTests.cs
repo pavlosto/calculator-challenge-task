@@ -100,5 +100,121 @@ namespace CalculatorApp.Tests.Services
             // Assert
             Assert.That(result, Is.EqualTo(15));
         }
+
+        [Test]
+        public void Calculate_SubtractOperation_ReturnsCorrectResult()
+        {
+            // Arrange
+            int[] numbers = { 10, 2, 3 };
+            var operation = Operation.Subtract;
+            int expected = 5;
+
+            // Act
+            var result = _operationService.Calculate(numbers, operation);
+
+            // Assert
+            Assert.That(result, Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void Calculate_MultiplyOperation_ReturnsCorrectResult()
+        {
+            // Arrange
+            int[] numbers = { 2, 3, 4 };
+            var operation = Operation.Multiply;
+            int expected = 24;
+
+            // Act
+            var result = _operationService.Calculate(numbers, operation);
+
+            // Assert
+            Assert.That(result, Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void Calculate_DivideOperation_ReturnsCorrectResult()
+        {
+            // Arrange
+            int[] numbers = { 20, 5 };
+            var operation = Operation.Divide;
+            int expected = 4;
+
+            // Act
+            var result = _operationService.Calculate(numbers, operation);
+
+            // Assert
+            Assert.That(result, Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void Calculate_DivideByZero_ThrowsDivideByZeroException()
+        {
+            // Arrange
+            int[] numbers = { 20, 0 };
+            var operation = Operation.Divide;
+
+            // Act & Assert
+            Assert.That(() => _operationService.Calculate(numbers, operation), Throws.Exception.TypeOf<DivideByZeroException>());
+        }
+
+        [Test]
+        public void Calculate_SubtractOperation_WithSingleNumber_ReturnsTheSameNumber()
+        {
+            // Arrange
+            int[] numbers = { 10 };
+            var operation = Operation.Subtract;
+            int expected = 10;
+
+            // Act
+            var result = _operationService.Calculate(numbers, operation);
+
+            // Assert
+            Assert.That(result, Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void Calculate_MultiplyOperation_WithSingleNumber_ReturnsTheSameNumber()
+        {
+            // Arrange
+            int[] numbers = { 10 };
+            var operation = Operation.Multiply;
+            int expected = 10;
+
+            // Act
+            var result = _operationService.Calculate(numbers, operation);
+
+            // Assert
+            Assert.That(result, Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void Calculate_DivideOperation_WithSingleNumber_ReturnsTheSameNumber()
+        {
+            // Arrange
+            int[] numbers = { 10 };
+            var operation = Operation.Divide;
+            int expected = 10;
+
+            // Act
+            var result = _operationService.Calculate(numbers, operation);
+
+            // Assert
+            Assert.That(result, Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void Calculate_MultiplyOperation_WithZeroInArray_ReturnsZero()
+        {
+            // Arrange
+            int[] numbers = { 2, 0, 4 };
+            var operation = Operation.Multiply;
+            int expected = 0;
+
+            // Act
+            var result = _operationService.Calculate(numbers, operation);
+
+            // Assert
+            Assert.That(result, Is.EqualTo(expected));
+        }
     }
 }

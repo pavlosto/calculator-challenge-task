@@ -12,11 +12,6 @@ namespace CalculatorApp.Services
                 return null;
             }
 
-            if (operation != Operation.Add)
-            {
-                throw new ArgumentException("Only the Add operation is supported.");
-            }
-
             var formula = new StringBuilder();
 
             for (int i = 0; i < numbers.Length; i++)
@@ -25,13 +20,25 @@ namespace CalculatorApp.Services
 
                 if (i < numbers.Length - 1)
                 {
-                    formula.Append(" + ");
+                    formula.Append(GetOperatorSymbol(operation));
                 }
             }
 
             formula.Append($" = {result}");
 
             return formula.ToString();
+        }
+
+        private string GetOperatorSymbol(Operation operation)
+        {
+            return operation switch
+            {
+                Operation.Add => " + ",
+                Operation.Subtract => " - ",
+                Operation.Multiply => " * ",
+                Operation.Divide => " / ",
+                _ => throw new ArgumentException("Unsupported operation.")
+            };
         }
     }
 }

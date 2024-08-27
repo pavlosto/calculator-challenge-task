@@ -11,16 +11,31 @@ namespace CalculatorApp.Services
                 return 0;
             }
 
-            if (operation != Operation.Add)
-            {
-                throw new ArgumentException("Only the Add operation is supported.");
-            }
+            int result = operation == Operation.Multiply ? 1 : numbers[0];
 
-            int result = 0;
-
-            foreach (var number in numbers)
+            for (int i = operation == Operation.Multiply ? 0 : 1; i < numbers.Length; i++)
             {
-                result += number;
+                switch (operation)
+                {
+                    case Operation.Add:
+                        result += numbers[i];
+                        break;
+                    case Operation.Subtract:
+                        result -= numbers[i];
+                        break;
+                    case Operation.Multiply:
+                        result *= numbers[i];
+                        break;
+                    case Operation.Divide:
+                        if (numbers[i] == 0)
+                        {
+                            throw new DivideByZeroException("Cannot divide by zero.");
+                        }
+                        result /= numbers[i];
+                        break;
+                    default:
+                        throw new ArgumentException("Unsupported operation.");
+                }
             }
 
             return result;
