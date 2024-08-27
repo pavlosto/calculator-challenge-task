@@ -2,6 +2,6 @@
 {
     public interface ICalculationProcessor
     {
-        int Calculate(string inputString);
+        (int Result, string Formula) Calculate(string inputString);
     }
 }

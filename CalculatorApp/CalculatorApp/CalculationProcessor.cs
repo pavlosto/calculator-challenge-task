@@ -9,22 +9,29 @@ namespace CalculatorApp
         private readonly IInputValidator _validator;
         private readonly IInputSelector _selector;
         private readonly IOperationService _operationService;
+        private readonly IFormulaBuilder _formulaBuilder;
 
-        public CalculationProcessor(IInputParser parser, IInputValidator validator, IInputSelector selector, IOperationService operationService)
+        public CalculationProcessor(IInputParser parser, IInputValidator validator, IInputSelector selector, IOperationService operationService, IFormulaBuilder formulaBuilder)
         {
             _parser = parser ?? throw new ArgumentNullException(nameof(parser));
             _validator = validator ?? throw new ArgumentNullException(nameof(validator));
             _selector = selector ?? throw new ArgumentNullException(nameof(selector));
             _operationService = operationService ?? throw new ArgumentNullException(nameof(operationService));
+            _formulaBuilder = formulaBuilder ?? throw new ArgumentNullException(nameof(formulaBuilder));
         }
 
-        public int Calculate(string inputString)
+        public (int Result, string Formula) Calculate(string inputString)
         {
             var inputNumbers = _parser.Parse(inputString);
             _validator.ValidateNumbers(inputNumbers);
             inputNumbers = _selector.SelectNumbers(inputNumbers);
-            var result = _operationService.Calculate(inputNumbers, Operation.Add);
-            return result;
+
+            var operation = Operation.Add;
+
+            var result = _operationService.Calculate(inputNumbers, operation);
+            var formula = _formulaBuilder.GetFormula(inputNumbers, result, operation);
+
+            return (result, formula);
         }
     }
 }

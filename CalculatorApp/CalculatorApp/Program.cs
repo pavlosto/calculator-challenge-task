@@ -49,6 +49,7 @@ namespace CalculatorApp
                     return new InputSelector(calculationSettings.ApplyMaxValueFilter);
                 })
                 .AddSingleton<IOperationService, OperationService>()
+                .AddSingleton<IFormulaBuilder, FormulaBuilder>()
                 .AddSingleton<ICalculationProcessor, CalculationProcessor>()
                 .BuildServiceProvider();
 
@@ -76,7 +77,7 @@ namespace CalculatorApp
 
                     var result = calculationProcessor.Calculate(inputString);
 
-                    AnsiConsole.WriteLine($"The result is: {result}");
+                    AnsiConsole.WriteLine($"The result is: {result.Result}, The formula is: {result.Formula}");
                 }
                 catch (Exception ex)
                 {
